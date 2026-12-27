@@ -399,17 +399,33 @@ export class CodeCMDRenderer {
   }
 
   computeMetrics(ctx, width, height, fontSize, showHeader = false) {
-    // Match CodeCMD Qt pt-to-px density cleanly
-    const pxFontSize = Math.max(6, Math.round(fontSize * 1.32));
-    ctx.font = `600 ${pxFontSize}px ${this.fontFamily}`;
-    const measured = ctx.measureText('M'.repeat(20)).width / 20;
-    const charW = Math.max(4, measured);
-    const lineH = Math.max(7, Math.round(pxFontSize * 1.12));
-    const padX = 10;
+    // Support full Size range 0..14 (0 = ultra-micro dense code, 2 = ultra-HD default, 14 = large console)
+    const clampedSize = Math.max(0, Math.min(14, fontSize));
+    let pxFontSize = 3.6 + clampedSize * 1.1; // 0->3.6px, 1->4.7px, 2->5.8px, 7->11.3px, 14->19px
+    ctx.font = `600 ${pxFontSize.toFixed(2)}px ${this.fontFamily}`;
+    let measured = ctx.measureText('M'.repeat(20)).width / 20;
+    let charW = Math.max(2.1, measured);
+    let lineH = Math.max(4.0, pxFontSize * 1.08);
+    const padX = 8;
     const topY = showHeader ? 8 + lineH * 2 : 6;
     const padBottom = showHeader ? 8 + lineH : 6;
-    const cols = Math.max(36, Math.floor((width - padX * 2) / charW));
-    const rows = Math.max(16, Math.floor((height - topY - padBottom) / lineH));
+    let cols = Math.max(36, Math.floor((width - padX * 2) / charW));
+    let rows = Math.max(16, Math.floor((height - topY - padBottom) / lineH));
+
+    // Keep browser silky smooth at ultra-small sizes (0..2) on very large/4K screens
+    const maxCols = 290;
+    const maxRows = 168;
+    if (cols > maxCols || rows > maxRows) {
+      const scaleUp = Math.max(cols / maxCols, rows / maxRows);
+      pxFontSize *= scaleUp;
+      ctx.font = `600 ${pxFontSize.toFixed(2)}px ${this.fontFamily}`;
+      measured = ctx.measureText('M'.repeat(20)).width / 20;
+      charW = Math.max(2.1, measured);
+      lineH = Math.max(4.0, pxFontSize * 1.08);
+      cols = Math.max(36, Math.floor((width - padX * 2) / charW));
+      rows = Math.max(16, Math.floor((height - topY - padBottom) / lineH));
+    }
+
     return { pxFontSize, charW, lineH, padX, topY, cols, rows };
   }
 

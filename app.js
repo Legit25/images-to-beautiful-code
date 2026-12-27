@@ -2,11 +2,11 @@ import {
   createPrivacyVault,
   formatBytes,
   validateImageFile
-} from './privacy.js?v=3';
+} from './privacy.js?v=4';
 import {
   CodeBuffer,
   CodeCMDRenderer
-} from './codecmd-engine.js?v=3';
+} from './codecmd-engine.js?v=4';
 
 /* ── DOM References ── */
 const homeView = document.getElementById('homeView');
@@ -14,10 +14,6 @@ const studioView = document.getElementById('studioView');
 const btnUploadPhoto = document.getElementById('btnUploadPhoto');
 const errorMessage = document.getElementById('errorMessage');
 const statusMemory = document.getElementById('statusMemory');
-
-const compareFrame = document.getElementById('compareFrame');
-const compareBeforeWrap = document.getElementById('compareBeforeWrap');
-const compareHandle = document.getElementById('compareHandle');
 
 const fileTitle = document.getElementById('fileTitle');
 const statusText = document.getElementById('statusText');
@@ -69,9 +65,6 @@ const vault = createPrivacyVault((audit) => {
 vault.registerCanvas(outputCanvas);
 
 /* ── Engines & State ── */
-let compareSplitPct = 50;
-let isDraggingSplit = false;
-
 const studioCodeBuf = new CodeBuffer(2048);
 const studioRenderer = new CodeCMDRenderer();
 let studioSourceCanvas = null;
@@ -85,21 +78,22 @@ let lastTime = performance.now();
 let rafId = null;
 let estimatedRamArr = null;
 
-// Exact CodeCMD defaults requested by user:
+// Exact defaults requested by user:
 // Block 1: "HD Shaded Code" (shaded) default, "CMD Portrait Lines (DoG)" (portrait) option
 // Tint: "Photo Color" (color) default
-// Flow: "Live Vars Only" (mutate) default
+// Flow: "Scroll + Live Vars" (both) default
+// Size: 2 (range 0..14), Threshold: 158, Contrast: 1.55, Speed: 1.8
 const params = {
   styleMode: 'shaded',
   tintMode: 'color',
-  flowMode: 'mutate',
-  fontSize: 7,
-  threshold: 132,
-  contrast: 1.32,
+  flowMode: 'both',
+  fontSize: 2,
+  threshold: 158,
+  contrast: 1.55,
   sharpness: 1.6,
   bgCodeFloor: 28,
   zoom: 1.0,
-  speed: 1.0,
+  speed: 1.8,
   fitMode: 'contain',
   invert: false,
   showHeader: false
@@ -207,34 +201,6 @@ vault.registerCleanup(() => {
   }
   studioRenderer.clearCache();
   imageInput.value = '';
-});
-
-/* ── Homepage Before / After Slider ── */
-function setCompareSplit(pct) {
-  compareSplitPct = Math.max(4, Math.min(96, pct));
-  compareBeforeWrap.style.clipPath = `inset(0 ${100 - compareSplitPct}% 0 0)`;
-  compareHandle.style.left = `${compareSplitPct}%`;
-  compareHandle.setAttribute('aria-valuenow', String(Math.round(compareSplitPct)));
-}
-
-function pointerToSplit(clientX) {
-  const rect = compareFrame.getBoundingClientRect();
-  if (rect.width <= 0) return;
-  setCompareSplit(((clientX - rect.left) / rect.width) * 100);
-}
-
-compareFrame.addEventListener('pointerdown', (e) => {
-  isDraggingSplit = true;
-  compareFrame.setPointerCapture?.(e.pointerId);
-  pointerToSplit(e.clientX);
-});
-compareFrame.addEventListener('pointermove', (e) => {
-  if (isDraggingSplit) pointerToSplit(e.clientX);
-});
-window.addEventListener('pointerup', () => { isDraggingSplit = false; });
-compareHandle.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') setCompareSplit(compareSplitPct - 4);
-  if (e.key === 'ArrowRight') setCompareSplit(compareSplitPct + 4);
 });
 
 /* ── Studio Photo Loader (strictly Photo Only, max 8 MB) ── */
@@ -474,15 +440,16 @@ function toggleControls() {
 }
 
 function toggleFullscreen() {
+  // Fullscreen ONLY the pure photo canvas stage — NOT the top bar or adjustment panel
   if (!document.fullscreenElement) {
-    studioView.requestFullscreen?.().catch(() => {});
+    canvasStage.requestFullscreen?.().catch(() => {});
   } else {
     document.exitFullscreen?.().catch(() => {});
   }
 }
 
 document.addEventListener('fullscreenchange', () => {
-  btnFullscreen.textContent = document.fullscreenElement ? 'Exit Fullscreen' : 'Fullscreen';
+  btnFullscreen.innerHTML = document.fullscreenElement ? '&#x2715; Exit' : '&#x26F6; Fullscreen';
 });
 
 /* ── Wire Up Events ── */
@@ -578,5 +545,4 @@ document.addEventListener('keydown', (e) => {
 
 // Initialize
 vault.notify();
-setCompareSplit(50);
 rafId = requestAnimationFrame(mainLoop);

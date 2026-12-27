@@ -10,7 +10,7 @@
   <meta name="description" content="Images to Beautiful Code — Pure-black client-side tool that converts photos (max 8 MB) into live running HD Shaded Code and CMD Portrait Lines (DoG). Zero retention, no cache, no storage." />
   <title>Images to Beautiful Code</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23fff' font-family='monospace' font-size='13'%3E%3E_%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <!-- Minimal Pure-Black Homepage -->
@@ -23,20 +23,27 @@
         </p>
       </header>
 
-      <!-- Live Before / After Sample Preview -->
+      <!-- Side-by-Side Before / After Sample Showcase (no ruler) -->
       <section class="compare-section" aria-label="Before and after sample preview">
-        <div class="compare-frame" id="compareFrame">
-          <img src="sample-after.jpg" alt="After: live shaded code portrait output" class="compare-img" draggable="false" />
-          <div class="compare-before-wrap" id="compareBeforeWrap">
-            <img src="sample-before.jpg" alt="Before: original photograph" class="compare-img" draggable="false" />
-          </div>
-          <div class="compare-handle" id="compareHandle" role="slider" tabindex="0" aria-label="Before and after divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
-            <span class="compare-knob" aria-hidden="true">&#8596;</span>
-          </div>
-          <span class="compare-tag compare-tag-left">Before</span>
-          <span class="compare-tag compare-tag-right">After &middot; Code</span>
+        <div class="compare-pair">
+          <figure class="sample-card">
+            <div class="sample-media">
+              <img src="sample-before.jpg?v=4" alt="Before: original photograph" class="sample-img" decoding="async" />
+            </div>
+            <figcaption class="sample-bar">
+              <span class="sample-label">BEFORE</span>
+            </figcaption>
+          </figure>
+
+          <figure class="sample-card">
+            <div class="sample-media">
+              <img src="sample-after.jpg?v=4" alt="After: live HD shaded code output" class="sample-img" decoding="async" />
+            </div>
+            <figcaption class="sample-bar">
+              <span class="sample-label">AFTER</span>
+            </figcaption>
+          </figure>
         </div>
-        <p class="compare-caption">Drag the divider to compare the original photo with its HD Shaded Code output.</p>
       </section>
 
       <!-- Primary Upload Action (Photo Only) -->
@@ -76,17 +83,19 @@
     <header class="studio-top-bar" id="studioTopBar">
       <div class="top-left">
         <span class="top-title" id="fileTitle">Photo</span>
-        <span class="top-status" id="statusText">HD Shaded Code &middot; Photo Color &middot; Live Vars</span>
+        <span class="top-status" id="statusText">HD Shaded Code &middot; Photo Color &middot; Scroll + Live Vars</span>
       </div>
       <div class="top-right">
         <button type="button" class="bar-btn" id="btnToggleControls" title="Show or hide controls (H)">Controls (H)</button>
-        <button type="button" class="bar-btn" id="btnFullscreen" title="Toggle fullscreen (F11)">Fullscreen</button>
         <button type="button" class="bar-btn bar-btn-clear" id="btnClear">Clear &amp; Delete</button>
       </div>
     </header>
 
     <div class="canvas-stage" id="canvasStage">
       <canvas id="outputCanvas" aria-label="Live running code canvas"></canvas>
+      <button type="button" class="stage-fs-btn" id="btnFullscreen" title="Fullscreen photo only (F11)" aria-label="Toggle photo fullscreen">
+        &#x26F6; Fullscreen
+      </button>
     </div>
 
     <!-- Collapsible CodeCMD Control Panel -->
@@ -107,8 +116,8 @@
         </select>
 
         <select id="selFlow" class="bar-select" aria-label="Code animation flow">
-          <option value="mutate" selected>Live Vars Only</option>
-          <option value="both">Scroll + Live Vars</option>
+          <option value="both" selected>Scroll + Live Vars</option>
+          <option value="mutate">Live Vars Only</option>
           <option value="scroll">Scroll Only</option>
         </select>
 
@@ -122,18 +131,18 @@
 
       <div class="ctrl-row ctrl-sliders">
         <label class="slider-item">
-          <span>Size <b id="valSize">7</b></span>
-          <input type="range" id="rngSize" min="5" max="14" step="1" value="7" />
+          <span>Size <b id="valSize">2</b></span>
+          <input type="range" id="rngSize" min="0" max="14" step="1" value="2" />
         </label>
 
         <label class="slider-item">
-          <span>Threshold <b id="valThreshold">132</b></span>
-          <input type="range" id="rngThreshold" min="20" max="235" step="1" value="132" />
+          <span>Threshold <b id="valThreshold">158</b></span>
+          <input type="range" id="rngThreshold" min="20" max="235" step="1" value="158" />
         </label>
 
         <label class="slider-item">
-          <span>Contrast <b id="valContrast">1.32</b></span>
-          <input type="range" id="rngContrast" min="60" max="240" step="1" value="132" />
+          <span>Contrast <b id="valContrast">1.55</b></span>
+          <input type="range" id="rngContrast" min="60" max="240" step="1" value="155" />
         </label>
 
         <label class="slider-item">
@@ -152,8 +161,8 @@
         </label>
 
         <label class="slider-item">
-          <span>Speed <b id="valSpeed">1.0</b></span>
-          <input type="range" id="rngSpeed" min="0" max="30" step="1" value="10" />
+          <span>Speed <b id="valSpeed">1.8</b></span>
+          <input type="range" id="rngSpeed" min="0" max="40" step="1" value="18" />
         </label>
 
         <label class="check-item">
@@ -181,6 +190,6 @@
   <!-- Hidden file input (strictly image-only, max 8 MB) -->
   <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden />
 
-  <script type="module" src="app.js?v=3"></script>
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>
