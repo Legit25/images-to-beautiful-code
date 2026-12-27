@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Images to Beautiful Code — Pure-black client-side tool that converts photos (max 8 MB) into live running HD Shaded Code and CMD Portrait Lines (DoG). Zero retention, no cache, no storage." />
+  <title>Images to Beautiful Code</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23000'/%3E%3Ctext x='16' y='21' text-anchor='middle' fill='%23fff' font-family='monospace' font-size='13'%3E%3E_%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body>
+  <!-- Minimal Pure-Black Homepage -->
+  <main class="home" id="homeView">
+    <div class="home-inner">
+      <header class="home-header">
+        <h1 class="site-title">Images to Beautiful Code</h1>
+        <p class="site-description">
+          Convert any photograph into live running code formed from real variables, numbers, hex literals, and expressions — processed entirely on your device.
+        </p>
+      </header>
+
+      <!-- Live Before / After Sample Preview -->
+      <section class="compare-section" aria-label="Before and after sample preview">
+        <div class="compare-frame" id="compareFrame">
+          <img src="sample-after.jpg" alt="After: live shaded code portrait output" class="compare-img" draggable="false" />
+          <div class="compare-before-wrap" id="compareBeforeWrap">
+            <img src="sample-before.jpg" alt="Before: original photograph" class="compare-img" draggable="false" />
+          </div>
+          <div class="compare-handle" id="compareHandle" role="slider" tabindex="0" aria-label="Before and after divider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="compare-knob" aria-hidden="true">&#8596;</span>
+          </div>
+          <span class="compare-tag compare-tag-left">Before</span>
+          <span class="compare-tag compare-tag-right">After &middot; Code</span>
+        </div>
+        <p class="compare-caption">Drag the divider to compare the original photo with its HD Shaded Code output.</p>
+      </section>
+
+      <!-- Primary Upload Action (Photo Only) -->
+      <section class="upload-section" aria-label="Upload photo">
+        <button type="button" class="upload-btn" id="btnUploadPhoto">
+          <span class="upload-btn-title">Upload Photo</span>
+          <span class="upload-btn-meta">Maximum 8 MB &middot; JPG, PNG, WebP, GIF, BMP, AVIF</span>
+        </button>
+        <p class="drop-hint">or drag and drop a photo anywhere on this screen</p>
+      </section>
+
+      <p class="error-message" id="errorMessage" role="alert" hidden></p>
+
+      <!-- Formal Zero-Retention Privacy Notice -->
+      <section class="privacy-notice" aria-label="Data retention notice">
+        <p>
+          <strong>No Retention Policy:</strong> No images are uploaded, cached, or stored. All processing runs locally on your computer or device with zero server load. Original files are deleted from memory once loaded and all buffers are automatically cleared when you leave or close this page.
+        </p>
+      </section>
+
+      <footer class="home-footer">
+        <span>100% Client-Side</span>
+        <span class="sep">&middot;</span>
+        <span>No Cache</span>
+        <span class="sep">&middot;</span>
+        <span>No Storage</span>
+        <span class="sep">&middot;</span>
+        <span id="statusMemory">0 B Retained</span>
+        <span class="sep">&middot;</span>
+        <a href="https://www.instagram.com/Arunn047/" target="_blank" rel="noopener noreferrer" class="ig-link">@Arunn047</a>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Pure-Black Live Studio View -->
+  <section class="studio-view" id="studioView" hidden aria-label="Live code studio">
+    <header class="studio-top-bar" id="studioTopBar">
+      <div class="top-left">
+        <span class="top-title" id="fileTitle">Photo</span>
+        <span class="top-status" id="statusText">HD Shaded Code &middot; Photo Color &middot; Live Vars</span>
+      </div>
+      <div class="top-right">
+        <button type="button" class="bar-btn" id="btnToggleControls" title="Show or hide controls (H)">Controls (H)</button>
+        <button type="button" class="bar-btn" id="btnFullscreen" title="Toggle fullscreen (F11)">Fullscreen</button>
+        <button type="button" class="bar-btn bar-btn-clear" id="btnClear">Clear &amp; Delete</button>
+      </div>
+    </header>
+
+    <div class="canvas-stage" id="canvasStage">
+      <canvas id="outputCanvas" aria-label="Live running code canvas"></canvas>
+    </div>
+
+    <!-- Collapsible CodeCMD Control Panel -->
+    <div class="controls-panel" id="controlsPanel">
+      <div class="ctrl-row">
+        <button type="button" class="bar-btn bar-btn-primary" id="btnNewPhoto">Open Photo</button>
+
+        <select id="selStyle" class="bar-select" aria-label="Code style mode">
+          <option value="shaded" selected>HD Shaded Code</option>
+          <option value="portrait">CMD Portrait Lines (DoG)</option>
+        </select>
+
+        <select id="selTint" class="bar-select" aria-label="Color tint">
+          <option value="color" selected>Photo Color</option>
+          <option value="white">CMD White</option>
+          <option value="green">CRT Green</option>
+          <option value="amber">Retro Amber</option>
+        </select>
+
+        <select id="selFlow" class="bar-select" aria-label="Code animation flow">
+          <option value="mutate" selected>Live Vars Only</option>
+          <option value="both">Scroll + Live Vars</option>
+          <option value="scroll">Scroll Only</option>
+        </select>
+
+        <div class="ctrl-spacer"></div>
+
+        <button type="button" class="bar-btn" id="btnPlayPause">Pause</button>
+        <button type="button" class="bar-btn" id="btnSavePng">Save PNG</button>
+        <button type="button" class="bar-btn" id="btnSaveTxt">TXT</button>
+        <button type="button" class="bar-btn" id="btnExportVideo">Export Video</button>
+      </div>
+
+      <div class="ctrl-row ctrl-sliders">
+        <label class="slider-item">
+          <span>Size <b id="valSize">7</b></span>
+          <input type="range" id="rngSize" min="5" max="14" step="1" value="7" />
+        </label>
+
+        <label class="slider-item">
+          <span>Threshold <b id="valThreshold">132</b></span>
+          <input type="range" id="rngThreshold" min="20" max="235" step="1" value="132" />
+        </label>
+
+        <label class="slider-item">
+          <span>Contrast <b id="valContrast">1.32</b></span>
+          <input type="range" id="rngContrast" min="60" max="240" step="1" value="132" />
+        </label>
+
+        <label class="slider-item">
+          <span>Sharp <b id="valSharp">1.60</b></span>
+          <input type="range" id="rngSharp" min="100" max="300" step="1" value="160" />
+        </label>
+
+        <label class="slider-item">
+          <span>BG Code <b id="valBgCode">28</b></span>
+          <input type="range" id="rngBgCode" min="0" max="90" step="1" value="28" />
+        </label>
+
+        <label class="slider-item">
+          <span>Zoom <b id="valZoom">1.00</b></span>
+          <input type="range" id="rngZoom" min="70" max="250" step="1" value="100" />
+        </label>
+
+        <label class="slider-item">
+          <span>Speed <b id="valSpeed">1.0</b></span>
+          <input type="range" id="rngSpeed" min="0" max="30" step="1" value="10" />
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" id="chkInvert" />
+          <span>Invert</span>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" id="chkFillScreen" />
+          <span>Fill Screen</span>
+        </label>
+      </div>
+
+      <footer class="studio-footer">
+        <span>Zero retention active &middot; Original file deleted after loading &middot; Local RAM only</span>
+        <span>
+          <span id="footerMemory">0 B Retained</span>
+          <span class="sep">&middot;</span>
+          <a href="https://www.instagram.com/Arunn047/" target="_blank" rel="noopener noreferrer" class="ig-link">@Arunn047</a>
+        </span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- Hidden file input (strictly image-only, max 8 MB) -->
+  <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp,image/avif" hidden />
+
+  <script type="module" src="app.js?v=3"></script>
+</body>
+</html>
